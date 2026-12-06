@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>내 구독</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+    <h1>내 구독</h1>
+    <button id="openAddBtn">+ 구독등록</button>
+    </header>
+
+    <div class="container">
+    <nav class="side">
+      <a href="#home">홈</a>
+      <a href="#list">구독목록</a>
+      <a href="#analysis">지출분석</a>
+    </nav>
+
+    <main>
+      <section id="home">
+        <h2>홈</h2>
+        <div class="cards">
+          <div class="card">
+            <p>이번달 지출</p>
+            <p class="money" id="monthTotal">₩0</p>
+          </div>
+          <div class="card">
+            <p>1년 지출</p>
+            <p class="money" id="yearTotal">₩0</p>
+          </div>
+          <div class="card">
+            <p>다음 결제</p>
+            <p class="money" id="nextPay">-</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="list">
+        <div class="list-top">
+          <h2>구독 목록</h2>
+          <div class="filter">
+            <button class="filter-btn active">전체</button>
+            <button class="filter-btn">음악</button>
+            <button class="filter-btn">영상</button>
+            <button class="filter-btn">기타</button>
+          </div>
+        </div>
+
+        <div id="subList">
+          <div class="sub-item">
+            <span class="dday">D-2</span>
+            <span class="name">우주패스</span>
+            <span class="category">기타</span>
+            <span class="price">₩13,900/월</span>
+            <button class="edit-btn">수정</button>
+            <button class="delete-btn">삭제</button>
+          </div>
+          <div class="sub-item">
+            <span class="dday">D-7</span>
+            <span class="name">넷플릭스</span>
+            <span class="category">영상</span>
+            <span class="price">₩7,900/월</span>
+            <button class="edit-btn">수정</button>
+            <button class="delete-btn">삭제</button>
+          </div>
+        </div>
+
+        <p id="emptyList">아직 등록된 구독이 없습니다</p>
+      </section>
+
+      <section id="analysis">
+        <h2>지출 분석</h2>
+        <div id="chart"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="addPopup" class="popup">
+    <div class="popup-box">
+      <h3 id="popupTitle">구독 등록</h3>
+
+      <label for="nameInput">서비스명</label>
+      <input type="text" id="nameInput">
+      <p class="error" id="nameError"></p>
+
+      <label for="priceInput">요금(원)</label>
+      <input type="text" id="priceInput">
+      <p class="error" id="priceError"></p>
+
+      <p class="label">결제 주기</p>
+      <div class="cycle">
+        <label><input type="radio" name="cycle" id="cycleMonth" value="월" checked> 매월</label>
+        <label><input type="radio" name="cycle" id="cycleYear" value="년"> 매년</label>
+      </div>
+
+      <label for="dateInput">결제일</label>
+      <input type="date" id="dateInput">
+      <p class="error" id="dateError"></p>
+
+      <label for="categoryInput">카테고리</label>
+      <select id="categoryInput">
+        <option value="">선택</option>
+        <option value="영상">영상</option>
+        <option value="음악">음악</option>
+        <option value="기타">기타</option>
+      </select>
+      <p class="error" id="categoryError"></p>
+
+      <div class="popup-btns">
+        <button id="cancelAddBtn">취소</button>
+        <button id="saveAddBtn">저장</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="deletePopup" class="popup">
+    <div class="popup-box">
+      <p id="deleteText">정말로 삭제할까요?</p>
+      <div class="popup-btns">
+        <button id="cancelDeleteBtn">취소</button>
+        <button id="confirmDeleteBtn">삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
