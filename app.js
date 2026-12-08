@@ -2,6 +2,33 @@
 let subscriptions = [];
 let nextId = 1; 
 
+// 불러오기 함수
+function loadSubscriptions() {
+  // "subscriptions"라는 데이터 가져오기
+  const savedData = localStorage.getItem("subscriptions");
+
+  if (savedData !== null) {
+    // localstorage에는 문자열로 데이터가 들어가는데, 이 json 문자열을 javascript 데이터로 변환
+    subscriptions = JSON.parse(savedData);
+  }
+
+  // id 중복 방지, Id가 1,2,5 이렇게 있을 때 다음 생성되는 Id는 6
+  for (let i = 0; i < subscriptions.length; i++) {
+    if (subscriptions[i].id >= nextId) {
+      nextId = subscriptions[i].id + 1;
+    }
+  }
+}
+
+// 저장 함수
+function saveSubscriptions() {
+  // localStorage에	sunbscriptions에 subscriptions 문자열 데이터 저장
+  localStorage.setItem(
+    "subscriptions",
+    JSON.stringify(subscriptions) // javascript 배열을 json 문자열로 변환
+  );
+}
+
 // 구독 전체 조회
 function getSubscriptions() { 
   return subscriptions;
@@ -19,35 +46,145 @@ function addSubscription(data) {
   };
 
   subscriptions.push(subscription);
+  saveSubscriptions();
 
   return subscription;
 }
 
 // 기존 구독 수정
-function updateSubscription(id, data) { 
-  const subscription = subscriptions.find(sub => sub.id === id);
+function updateSubscription(id, data) {
+  for (let i = 0; i < subscriptions.length; i++) {
+    if (subscriptions[i].id === id) {
+      subscriptions[i].name = data.name;
+      subscriptions[i].price = data.price;
+      subscriptions[i].cycle = data.cycle;
+      subscriptions[i].date = data.date;
+      subscriptions[i].category = data.category;
 
-  if (!subscription) {
-    return false;
+      return true;
+    }
   }
 
-  subscription.name = data.name;
-  subscription.price = data.price;
-  subscription.cycle = data.cycle;
-  subscription.date = data.date;
-  subscription.category = data.category;
-
-  return true;
+  return false;
 }
 
 // 구독 삭제
-function deleteSubscription(id) { 
-  const index = subscriptions.findIndex(sub => sub.id === id);
+function deleteSubscription(id) {
+  for (let i = 0; i < subscriptions.length; i++) {
+    if (subscriptions[i].id === id) {
+      subscriptions.splice(i, 1);
 
-  if (index === -1) {
-    return false;
+      saveSubscriptions();
+      return true;
+    }
   }
 
-  subscriptions.splice(index, 1);
-  return true;
+  return false;
 }
+
+// 월간 구독료 계산
+function calculateMonthlyTotal() {
+  let total = 0;
+
+  for (let i = 0; i < subscriptions.length; i++) {
+    if (subscriptions[i].cycle === "월") {
+      total += subscriptions[i].price;
+    } else if (subscriptions[i].cycle === "년") {
+      total += subscriptions[i].price / 12;
+    }
+  }
+
+  return total;
+}
+
+// 연간 구독료 계산
+function calculateYearlyTotal() {
+  return calculateMonthlyTotal() * 12;
+}
+
+// 카테고리별로 금액 저장
+function calculateCategoryTotals() {
+  const totals = {
+    "영상": 0,
+    "음악": 0,
+    "기타": 0
+  };
+
+  for (let i = 0; i < subscriptions.length; i++) {
+    const sub = subscriptions[i];
+    let monthlyPrice = sub.price;
+
+    if (sub.cycle === "년") {
+      monthlyPrice = sub.price / 12;
+    }
+
+    if (sub.category === "영상") {
+      totals["영상"] += monthlyPrice;
+    } else if (sub.category === "음악") {
+      totals["음악"] += monthlyPrice;
+    } else if (sub.category === "기타") {
+      totals["기타"] += monthlyPrice;
+    }
+  }
+
+  return totals;
+}
+
+function getDaysUntilPayment(subscription) {
+  const today = new Date(); // 현재 날짜와 시간을 가져옴
+  today.setHours(0, 0, 0, 0); // 시간을 자정으로 맞춤
+
+  // UTC 기준 자정이라 뒤에 "T00:00:00"를 붙힘
+  // "T00:00:00"는 해당 날짜의 시간을 0시 0분 0초로 지정한다.
+  const paymentDate = new Date(subscription.date + "T00:00:00");
+
+  if (subscription.cycle === "월") {
+    // today.getFullYear() 오늘 날짜에서 연도를 가져온다
+    // paymentDate.setFullYear() 날짜를 지정한 날로 바꾼다
+    paymentDate.setFullYear(today.getFullYear());
+    // 오늘 날짜의 월을 가져와서 결제 예정일의 월에 넣는다
+    paymentDate.setMonth(today.getMonth());
+
+    if (paymentDate < today) { // 결제 예정일이 오늘보다 앞인 경우 
+      // 결제 예정일을 한달 뒤로 변경
+      paymentDate.setMonth(paymentDate.getMonth() + 1);
+    }
+  } else if (subscription.cycle === "년") {
+    paymentDate.setFullYear(today.getFullYear());
+
+    if (paymentDate < today) {
+      paymentDate.setFullYear(paymentDate.getFullYear() + 1);
+    }
+  }
+
+  // 남은 시간
+  const difference = paymentDate.getTime() - today.getTime();
+  return Math.round(difference / (1000 * 60 * 60 * 24));
+}
+
+// 다음 결제일 찾아 반환
+function getNextPayment() {
+  let nextSubscription = null;
+  let minDays = Infinity; // 처음 남은 일수가 첫번째 구독의 남은 일수보다 무조건 크게 하기 위해
+
+  for (let i = 0; i < subscriptions.length; i++) {
+    const untilDays = getDaysUntilPayment(subscriptions[i]);
+
+    if (untilDays < minDays) {
+      minDays = untilDays;
+      nextSubscription = subscriptions[i];
+    }
+  }
+
+  if (nextSubscription === null) {
+    return null;
+  }
+
+  return {
+    subscription: nextSubscription,
+    days: minDays
+  };
+}
+
+
+loadSubscriptions();
