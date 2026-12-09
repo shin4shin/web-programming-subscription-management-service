@@ -186,5 +186,63 @@ function getNextPayment() {
   };
 }
 
+function renderCategoryChart() {
+  const chart = document.getElementById("chart"); // html에서 id가 chart인 요소를 가져옴
+  const totals = calculateCategoryTotals(); 
+  const categories = ["영상", "음악", "기타"];
+
+  chart.innerHTML = ""; // 기존 그래프 비우기
+
+  let max = 0;
+
+  for (let i = 0; i < categories.length; i++) {
+    const category = categories[i];
+
+    if (totals[category] > max) {
+      max = totals[category];
+    }
+  }
+
+  for (let i = 0; i < categories.length; i++) {
+    const category = categories[i];
+
+    const row = document.createElement("div"); // 한 카테고리 전체 행
+    const name = document.createElement("span"); // 카테고리 이름
+    const barArea = document.createElement("div"); // 막대 표기 공간
+    const bar = document.createElement("div"); // 막대
+    const price = document.createElement("span"); // 지출 금액
+
+    name.textContent = category;
+    price.textContent = totals[category].toLocaleString() + "원";
+
+    row.style.display = "flex";
+    row.style.alignItems = "center";
+    row.style.gap = "10px";
+    row.style.marginBottom = "15px";
+
+    name.style.width = "40px";
+    price.style.width = "90px";
+    price.style.textAlign = "right";
+
+    barArea.style.flex = "1";
+    barArea.style.backgroundColor = "#eeeeee";
+
+    bar.style.height = "20px";
+    bar.style.backgroundColor = "#4a90e2";
+
+    if (max > 0) {
+      // 가장 큰 막대를 100으로 잡고, 나머지를 값에 맞게 하기 위해
+      bar.style.width = (totals[category] / max * 100) + "%";
+    } else {
+      bar.style.width = "0%";
+    }
+
+    barArea.appendChild(bar);
+    row.appendChild(name);
+    row.appendChild(barArea);
+    row.appendChild(price);
+    chart.appendChild(row);
+  }
+}
 
 loadSubscriptions();
