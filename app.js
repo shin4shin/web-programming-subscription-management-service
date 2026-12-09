@@ -61,6 +61,7 @@ function updateSubscription(id, data) {
       subscriptions[i].date = data.date;
       subscriptions[i].category = data.category;
 
+      saveSubscriptions();
       return true;
     }
   }
@@ -146,8 +147,7 @@ function getDaysUntilPayment(subscription) {
     paymentDate.setMonth(today.getMonth());
 
     if (paymentDate < today) { // 결제 예정일이 오늘보다 앞인 경우 
-      // 결제 예정일을 한달 뒤로 변경
-      paymentDate.setMonth(paymentDate.getMonth() + 1);
+      paymentDate.setMonth(paymentDate.getMonth() + 1); // 결제 예정일을 한달 뒤로 변경
     }
   } else if (subscription.cycle === "년") {
     paymentDate.setFullYear(today.getFullYear());
@@ -186,6 +186,7 @@ function getNextPayment() {
   };
 }
 
+// 카테고리별 그래프 생성
 function renderCategoryChart() {
   const chart = document.getElementById("chart"); // html에서 id가 chart인 요소를 가져옴
   const totals = calculateCategoryTotals(); 
@@ -244,5 +245,97 @@ function renderCategoryChart() {
     chart.appendChild(row);
   }
 }
+
+function renderSubscriptionList() {
+  const subList = document.getElementById("subList");
+  const emptyList = document.getElementById("emptyList");
+
+  subList.innerHTML = "";
+
+  for (let i = 0; i < subscriptions.length; i++) {
+    const sub = subscriptions[i];
+
+    const item = document.createElement("div");
+    item.className = "sub-item";
+
+    const dday = document.createElement("span");
+    dday.className = "dday";
+    dday.textContent = "D-" + getDaysUntilPayment(sub);
+
+    const name = document.createElement("span");
+    name.className = "name";
+    name.textContent = sub.name;
+
+    const category = document.createElement("span");
+    category.className = "category";
+    category.textContent = sub.category;
+
+    const price = document.createElement("span");
+    price.className = "price";
+    price.textContent = "₩" + sub.price.toLocaleString() + "/" + sub.cycle;
+
+    const editBtn = document.createElement("button");
+    editBtn.className = "edit-btn";
+    editBtn.textContent = "수정";
+    editBtn.addEventListener("click", function() { // openEditPopup()으로 전달
+      openEditPopup(sub.id);
+    });
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.className = "delete-btn";
+    deleteBtn.textContent = "삭제";
+    // 삭제 버튼 클릭 시 해당 구독 ID 전달
+    deleteBtn.addEventListener("click", function() {
+      openDeletePopup(sub.id);
+    });
+
+    item.appendChild(dday);
+    item.appendChild(name);
+    item.appendChild(category);
+    item.appendChild(price);
+    item.appendChild(editBtn);
+    item.appendChild(deleteBtn);
+
+    subList.appendChild(item);
+  }
+
+  if (subscriptions.length === 0) {
+    emptyList.style.display = "block";
+  } else {
+    emptyList.style.display = "none";
+  }
+
+  filterList();
+  renderDashboard();
+  renderCategoryChart();
+}
+
+// 월간 연간 지출, 다음 결제일 화면 연결
+function renderDashboard() {
+  const monthTotal = document.getElementById("monthTotal");
+  const yearTotal = document.getElementById("yearTotal");
+  const nextPay = document.getElementById("nextPay");
+
+  const monthly = calculateMonthlyTotal();
+  const yearly = calculateYearlyTotal();
+  const next = getNextPayment();
+
+  monthTotal.textContent = "₩" + Math.round(monthly).toLocaleString();
+  yearTotal.textContent = "₩" + Math.round(yearly).toLocaleString();
+
+  // 다음 결제 정보 출력
+  if (next === null) {
+    nextPay.textContent = "예정 없음";
+  } else {
+    nextPay.textContent = next.subscription.name + " D-" + next.days;
+  }
+
+  if (subscriptions.length === 0) {
+    emptyList.style.display = "block";
+  } else {
+    emptyList.style.display = "none";
+  }
+}
+
 
 loadSubscriptions();

@@ -3,16 +3,44 @@ const deletePopup = document.getElementById("deletePopup");
 const popupTitle = document.getElementById("popupTitle");
 
 let selectedIndex = -1;
+let editingId = -1; // 현재 수정중인 구독의 ID
+let deletingId = -1; // 삭제할 구독의 ID
 
 function openAddPopup() {
   selectedIndex = -1;
+  editingId = -1; // editingId 추가
   popupTitle.textContent = "구독 등록";
   addPopup.classList.add("show");
 }
 
-function openEditPopup() {
-  popupTitle.textContent = "구독 수정";
-  addPopup.classList.add("show");
+// 함수 계산 추가
+function openEditPopup(id) {
+  const subs = getSubscriptions();
+
+  // 전달 받은 ID와 같은 구독 배열 탐색
+  for (let i = 0; i < subs.length; i++) {
+    if (subs[i].id === id) {
+      editingId = id;
+
+      // 찾은 구독 데이터를 입력창으로
+      nameInput.value = subs[i].name;
+      priceInput.value = subs[i].price;
+      dateInput.value = subs[i].date;
+      categoryInput.value = subs[i].category;
+      
+      // 월간, 연간 버튼 선택
+      if (subs[i].cycle === "월") {
+        cycleMonth.checked = true;
+      } else {
+        cycleYear.checked = true;
+      }
+
+      popupTitle.textContent = "구독 수정";
+      clearErrors();
+      addPopup.classList.add("show");
+      return;
+    }
+  }
 }
 
 function closeAddPopup() {
@@ -21,7 +49,8 @@ function closeAddPopup() {
   clearErrors();
 }
 
-function openDeletePopup() {
+function openDeletePopup(id) {
+  deletingId = id;
   deletePopup.classList.add("show");
 }
 
@@ -33,11 +62,17 @@ document.getElementById("openAddBtn").addEventListener("click", openAddPopup);
 document.getElementById("cancelAddBtn").addEventListener("click", closeAddPopup);
 
 document.getElementById("cancelDeleteBtn").addEventListener("click", closeDeletePopup);
-document.getElementById("confirmDeleteBtn").addEventListener("click", () => {
-  console.log(selectedIndex);
+document.getElementById("confirmDeleteBtn").addEventListener("click", function() {
+  if (deletingId !== -1) { // 삭제할 구독이 있는지 확인
+    deleteSubscription(deletingId);  // 삭제 함수
+    renderSubscriptionList(); // 목록 다시 그리기
+    deletingId = -1; // 삭제 후 삭제 대상 ID 초기화해서 다음 삭제 대기
+  }
+
   closeDeletePopup();
 });
 
+/*
 const deleteBtns = document.querySelectorAll(".delete-btn");
 for (let i = 0; i < deleteBtns.length; i++) {
   deleteBtns[i].addEventListener("click", () => {
@@ -45,7 +80,7 @@ for (let i = 0; i < deleteBtns.length; i++) {
     openDeletePopup();
   });
 }
-
+ 
 const editBtns = document.querySelectorAll(".edit-btn");
 for (let i = 0; i < editBtns.length; i++) {
   editBtns[i].addEventListener("click", () => {
@@ -53,6 +88,7 @@ for (let i = 0; i < editBtns.length; i++) {
     openEditPopup();
   });
 }
+*/
 
 const nameInput = document.getElementById("nameInput");
 const priceInput = document.getElementById("priceInput");
@@ -129,11 +165,15 @@ function saveSub() {
     category: categoryInput.value
   };
 
-  if (selectedIndex == -1) {
-    console.log(sub);
+  if (editingId == -1) { // selectedIndex를 editingId로 변경
+    addSubscription(sub); // addSubscription() 함수 추가
   } else {
-    console.log(selectedIndex, sub);
+    updateSubscription(editingId, sub); // updateSubscription() 함수 추가
   }
+
+  console.log("목록 갱신 시작");
+  renderSubscriptionList(); // renderSubscriptionList() 함수 추가
+  console.log("목록 갱신 완료");
   closeAddPopup();
 }
 
@@ -178,4 +218,5 @@ function updateEmpty() {
   }
 }
 
-updateEmpty();
+// updateEmpty(); 제거
+renderSubscriptionList()
