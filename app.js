@@ -98,18 +98,17 @@ function calculateCategoryTotals() {
   };
 
   for (let i = 0; i < subscriptions.length; i++) {
-    const sub = subscriptions[i];
-    let monthlyPrice = sub.price;
+    let monthlyPrice = subscriptions[i].price;
 
-    if (sub.cycle === "년") {
-      monthlyPrice = sub.price / 12;
+    if (subscriptions[i].cycle === "년") {
+      monthlyPrice = subscriptions[i].price / 12;
     }
 
-    if (sub.category === "영상") {
+    if (subscriptions[i].category === "영상") {
       totals["영상"] += monthlyPrice;
-    } else if (sub.category === "음악") {
+    } else if (subscriptions[i].category === "음악") {
       totals["음악"] += monthlyPrice;
-    } else if (sub.category === "기타") {
+    } else if (subscriptions[i].category === "기타") {
       totals["기타"] += monthlyPrice;
     }
   }
@@ -304,11 +303,6 @@ function renderDashboard() {
     nextPay.textContent = next.subscription.name + " D-" + next.days;
   }
 
-  if (subscriptions.length === 0) {
-    emptyList.style.display = "block";
-  } else {
-    emptyList.style.display = "none";
-  }
 }
 
 loadSubscriptions();
