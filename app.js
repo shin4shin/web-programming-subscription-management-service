@@ -1,5 +1,5 @@
 let subscriptions = [];
-let nextId = 1; 
+let nextId = 1;
 
 function loadSubscriptions() {
   const savedData = localStorage.getItem("subscriptions");
@@ -22,7 +22,7 @@ function saveSubscriptions() {
   );
 }
 
-function getSubscriptions() { 
+function getSubscriptions() {
   return subscriptions;
 }
 
@@ -98,17 +98,18 @@ function calculateCategoryTotals() {
   };
 
   for (let i = 0; i < subscriptions.length; i++) {
-    let monthlyPrice = subscriptions[i].price;
+    const sub = subscriptions[i];
+    let monthlyPrice = sub.price;
 
-    if (subscriptions[i].cycle === "년") {
-      monthlyPrice = subscriptions[i].price / 12;
+    if (sub.cycle === "년") {
+      monthlyPrice = sub.price / 12;
     }
 
-    if (subscriptions[i].category === "영상") {
+    if (sub.category === "영상") {
       totals["영상"] += monthlyPrice;
-    } else if (subscriptions[i].category === "음악") {
+    } else if (sub.category === "음악") {
       totals["음악"] += monthlyPrice;
-    } else if (subscriptions[i].category === "기타") {
+    } else if (sub.category === "기타") {
       totals["기타"] += monthlyPrice;
     }
   }
@@ -166,7 +167,7 @@ function getNextPayment() {
 
 function renderCategoryChart() {
   const chart = document.getElementById("chart");
-  const totals = calculateCategoryTotals(); 
+  const totals = calculateCategoryTotals();
   const categories = ["영상", "음악", "기타"];
 
   chart.innerHTML = "";
@@ -174,24 +175,21 @@ function renderCategoryChart() {
   let max = 0;
 
   for (let i = 0; i < categories.length; i++) {
-    const category = categories[i];
-
-    if (totals[category] > max) {
-      max = totals[category];
+    if (totals[categories[i]] > max) {
+      max = totals[categories[i]];
     }
   }
 
   for (let i = 0; i < categories.length; i++) {
-    const category = categories[i];
 
     const row = document.createElement("div");
-    const name = document.createElement("span");
+    const name = document.createElement("div");
     const barArea = document.createElement("div");
     const bar = document.createElement("div");
-    const price = document.createElement("span");
+    const price = document.createElement("div");
 
-    name.textContent = category;
-    price.textContent = totals[category].toLocaleString() + "원";
+    name.textContent = categories[i];
+    price.textContent = totals[categories[i]].toLocaleString() + "원";
 
     row.style.display = "flex";
     row.style.alignItems = "center";
@@ -209,7 +207,7 @@ function renderCategoryChart() {
     bar.style.backgroundColor = "#4a90e2";
 
     if (max > 0) {
-      bar.style.width = (totals[category] / max * 100) + "%";
+      bar.style.width = (totals[categories[i]] / max * 100) + "%";
     } else {
       bar.style.width = "0%";
     }
@@ -234,19 +232,19 @@ function renderSubscriptionList() {
     const item = document.createElement("div");
     item.className = "sub-item";
 
-    const dday = document.createElement("span");
+    const dday = document.createElement("div");
     dday.className = "dday";
     dday.textContent = "D-" + getDaysUntilPayment(sub);
 
-    const name = document.createElement("span");
+    const name = document.createElement("div");
     name.className = "name";
     name.textContent = sub.name;
 
-    const category = document.createElement("span");
+    const category = document.createElement("div");
     category.className = "category";
     category.textContent = sub.category;
 
-    const price = document.createElement("span");
+    const price = document.createElement("div");
     price.className = "price";
     price.textContent = "₩" + sub.price.toLocaleString() + "/" + sub.cycle;
 
@@ -302,7 +300,6 @@ function renderDashboard() {
   } else {
     nextPay.textContent = next.subscription.name + " D-" + next.days;
   }
-
 }
 
 loadSubscriptions();
